@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Телега: анализ безопасности и приватности</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f5f7fa;
+            --text-color: #333333;
+            --surface-color: #ffffff;
+            --accent-color: #2aabee;
+            --accent-hover: #1c92d2;
+            --border-color: #e4e7eb;
+            --code-bg: #edf2f7;
+            --code-text: #2d3748;
+            --quote-bg: #f0f7ff;
+            --quote-border: #2aabee;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #18191a;
+            --text-color: #e4e6eb;
+            --surface-color: #242526;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            --border-color: #3a3b3c;
+            --code-bg: #2b2d31;
+            --code-text: #e4e6eb;
+            --quote-bg: #2a2d35;
+            --quote-border: #3b82f6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        html {
+            font-size: 16px; 
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .top-controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--surface-color);
+            box-shadow: var(--shadow);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transition: background-color 0.3s;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background-color: var(--border-color);
+            color: var(--accent-color);
+        }
+
+        .font-controls {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 2px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 80px auto 40px;
+            padding: 40px;
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-color);
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.2rem);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        h2 {
+            font-size: clamp(1.5rem, 4vw, 1.8rem);
+        }
+        
+        h3 {
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+        }
+
+        p {
+            margin-bottom: 1.2em;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            margin: 20px 0;
+            transition: background-color 0.3s, transform 0.1s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            text-decoration: none;
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        blockquote {
+            background-color: var(--quote-bg);
+            border-left: 4px solid var(--quote-border);
+            margin: 1.5em 0;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.9em;
+            border: 1px solid var(--border-color);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        code {
+            font-family: "Courier New", Courier, monospace;
+            background-color: var(--code-bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5em 0;
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--code-bg);
+            font-weight: bold;
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 70px 15px 20px;
+                padding: 20px;
+            }
+            body {
+                line-height: 1.6;
+            }
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+            .btn {
+                padding: 10px 20px;
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+            .top-controls {
+                padding: 8px 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            pre {
+                font-size: 0.8rem;
+                padding: 10px;
+            }
+            blockquote {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            .control-btn {
+                padding: 5px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 90%;
+                padding: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-controls">
+        <button id="theme-toggle" class="control-btn" title="Сменить тему">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="font-controls">
+            <button id="font-decrease" class="control-btn" title="Уменьшить шрифт">
+                <i class="fas fa-font" style="font-size: 0.8em;"></i><i class="fas fa-minus" style="font-size: 0.6em; margin-left: 2px;"></i>
+            </button>
+            <button id="font-increase" class="control-btn" title="Увеличить шрифт">
+                <i class="fas fa-font"></i><i class="fas fa-plus" style="font-size: 0.6em; margin-left: 2px;"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Телега: анализ безопасности и приватности</h1>
+        
+        <p>В данной работе представлен анализ Телеги — стороннего клиента Telegram, построенного на открытом исходном коде мессенджера. Рассматриваются архитектура приложения, модель безопасности, практики обработки данных и последствия для приватности конечных пользователей.</p>
+
+        <p>Данный текст является упрощённым пересказом основной статьи, подготовленным с помощью ИИ. Он не заменяет оригинал, а лишь помогает быстрее понять суть. Для точных деталей и доказательств смотрите полную техническую версию.</p>
+
+        <a href="#full-analysis" class="btn"><i class="fas fa-arrow-down" style="margin-right: 8px;"></i> Полный технический анализ</a>
+
+        <p>Утром 18 марта создатели приложения Телега включили скрытую функцию, которая позволяет им читать всю вашу переписку в Telegram. В этой статье разбираем, как именно это работает.</p>
+
+        <h2>Как устроена связь в Telegram</h2>
+        <p>Когда вы пользуетесь Telegram, ваш телефон подключается к серверам мессенджера. Чтобы никто не мог подслушать вашу переписку, приложение и сервер договариваются о секретном «ключе» — наборе данных, с помощью которого все сообщения шифруются. Без этого ключа прочитать переписку невозможно.</p>
+        <p>Адреса серверов Telegram и ключи шифрования «вшиты» прямо в приложение — их нельзя подменить извне.</p>
+
+        <h2>Что делает Телега: подмена серверов</h2>
+        <p>Анализ кода приложения Телега показал, что при запуске оно обращается к собственному серверу разработчиков (api.telega.info) и получает оттуда другие адреса серверов — не настоящие серверы Telegram, а серверы, принадлежащие Телеге.</p>
+        <p>Эти адреса находятся в сети, зарегистрированной на АО "ТЕЛЕГА" и технически связанной с VK (Mail.ru).</p>
+        <p><strong>Проще говоря:</strong> вместо того чтобы подключить вас к настоящему Telegram, приложение тайно перенаправляет вас на сервера Телеги.</p>
+
+        <h2>Что делает Телега: подмена ключа шифрования</h2>
+        <p>Одной подмены серверов недостаточно — нужно ещё подменить ключ шифрования. Анализ показал, что в Телегу встроен дополнительный ключ, которого нет в оригинальном Telegram.</p>
+        <p>Этот ключ не принимается настоящими серверами Telegram, но принимается серверами Телеги. Это было проверено экспериментально.</p>
+
+        <h3>ВАЖНО — это не MTProto Proxy</h3>
+        <p>Этот подход кардинально отличается от обычных MTProto Proxy, доступных в официальном клиенте — они работают с данными, уже зашифрованными настоящим ключом Telegram. “DC Proxy” создает отдельный канал шифрования с сервером Telega, которому доступен весь трафик MTProto в открытом виде.</p>
+        <p>До 18 марта в Telega для обхода блокировок применялись MTProto Proxy и их можно было безопасно использовать.</p>
+
+        <h2>Что это значит: полный перехват данных</h2>
+        <p>Когда и сервер, и ключ шифрования подменены, Телега оказывается посередине между вами и Telegram. Это классическая атака «человек посередине» (MITM).</p>
+        <p>Телега договаривается с вашим телефоном об одном ключе, а с настоящим Telegram — о другом. В результате Телега может:</p>
+        <ul>
+            <li>Читать все сообщения — входящие и исходящие, в любом чате</li>
+            <li>Просматривать всю историю переписки</li>
+            <li>Подменять содержимое сообщений — например, блокировать каналы якобы за «нарушение правил Telegram»</li>
+            <li>Хранить все ваши данные и передавать их кому угодно, включая силовые структуры</li>
+            <li>Делать что угодно с вашим аккаунтом без вашего ведома</li>
+        </ul>
+        <p>Чтобы это заработало, Телега может в любой момент принудительно разлогинить вас — через скрытое push-уведомление или специальную ссылку. После повторного входа соединение устанавливается уже через серверы Телеги. Пользователю при этом показывается безобидное сообщение о «переходе на выделенные серверы для ускорения соединения».</p>
+
+        <h2>Отключение дополнительной защиты</h2>
+        <p>В обычных (облачных) чатах Telegram связь между приложением и сервером защищена ключом шифрования. Но если этот ключ когда-нибудь утечёт, злоумышленник сможет расшифровать всю переписку — и прошлую, и будущую.</p>
+        <p>Чтобы этого не произошло, в Telegram есть механизм Perfect Forward Secrecy: приложение и сервер регулярно (примерно раз в сутки) договариваются о временном ключе и шифруют трафик именно им, а не постоянным. Даже если один временный ключ утечёт — прочитать можно будет только переписку за этот короткий период, а не за всё время.</p>
+        <p>В официальном Telegram эта защита всегда включена и её нельзя отключить. В Телеге она выключена по умолчанию — используется только постоянный ключ. Включить или выключить PFS может сервер Телеги по своему усмотрению.</p>
+
+        <h2>Отключение секретных чатов</h2>
+        <p>Секретные чаты — это чаты с шифрованием «от устройства к устройству», где даже сервер Telegram не может прочитать сообщения.</p>
+        <p>В Телеге секретные чаты полностью отключены. Если кто-то попытается написать вам в секретный чат, вы просто не получите сообщение — и даже не узнаете об этом.</p>
+        <p>Это управляется удалённо через настройку с сервера Телеги.</p>
+
+        <h2>Система «модерации»</h2>
+        <p>Помимо перехвата данных, в Телеге встроена система чёрных списков. Разработчики могут удалённо заблокировать любой канал, чат или пользователя для всех пользователей Телеги.</p>
+        <p>При этом пользователю показывается сообщение:</p>
+        <blockquote>Материалы недоступны. Этот канал недоступен в связи с нарушениями правил платформы.</blockquote>
+        <p>Это создаёт впечатление, что блокировка исходит от Telegram, хотя на самом деле она наложена разработчиками Телеги.</p>
+
+        <h2>Панели модерации Телеги</h2>
+        <p>В тот же день, когда был включён перехват данных, в интернете были обнаружены тестовые версии внутренних панелей управления Телеги. Доступ к ним быстро закрыли, но кое-что удалось сохранить.</p>
+        <p>Были найдены две панели:</p>
+        <ul>
+            <li><strong>Zeus</strong> — система обработки запросов на блокировку контента. Работает как тикет-система: приходит обращение, модератор его обрабатывает и может заблокировать канал, группу, бота или пользователя прямо из панели. В тестовых данных в качестве отправителя обращений указан адрес <code>[email protected]</code> с пометкой «РКН» — то есть система спроектирована для обработки запросов от Роскомнадзора.</li>
+        </ul>
+        <p>При блокировке модератор выбирает срок (от 1 часа до «навсегда») и пользователю показывается сообщение вроде:</p>
+        <blockquote>Этот канал недоступен в связи с ограничением доступа. Основание: РКН решение №… от …</blockquote>
+        <p>Это та же плашка, которую видят пользователи Телеги при срабатывании системы чёрных списков, описанной выше.</p>
+        <ul>
+            <li><strong>Cerberus</strong> — приложение для модерации сообщений в реальном времени, работающее как Telegram Mini App. В отличие от Zeus, здесь модератор видит поток сообщений пользователей и может удалять сообщения, банить пользователей или эскалировать на старшего модератора. Встроен ИИ-анализатор, который автоматически определяет тип нарушения и предлагает действие. Есть настройки автоматической модерации: пороги токсичности и спама, автоудаление сообщений и автоматический бан после определённого числа нарушений.</li>
+        </ul>
+        <p>Мы не уверены, что эти панели используются в продакшене — возможно, это прототипы. Но сам факт их существования показывает, что инфраструктура для цензуры и модерации контента пользователей Телеги разрабатывается целенаправленно.</p>
+
+        <h2>Не пользуйтесь клиентом Телега</h2>
+        <p>Телега — это не безобидный «ускоренный клиент». Это программа, которая:</p>
+        <ul>
+            <li>Перенаправляет ваш трафик через свои серверы</li>
+            <li>Может читать и сохранять всю вашу переписку</li>
+            <li>Отключает механизмы защиты Telegram</li>
+            <li>Блокирует контент по своему усмотрению</li>
+        </ul>
+        <p>Один пользователь Телеги лишает приватности не только себя, но и всех своих собеседников — они даже не знают об этом.</p>
+        <p>Если вы или ваши знакомые пользуются Телегой — удалите приложение и завершите сессию в настройках аккаунта Telegram. Пользуйтесь только официальным клиентом.</p>
+
+        <hr style="margin: 40px 0; border: none; border-top: 1px solid var(--border-color);">
+
+        <h1 id="full-analysis">Полный технический анализ MITM в клиенте Telega</h1>
+        
+        <p>Утром 18 марта создатели приложения Telega активировали скрытую функциональность, позволяющую им перехватывать все данные между их приложением и сервером Telegram, пропуская их через свои сервера.</p>
+        <p>К сожалению, информации об этом мало, и поэтому была написана эта статья с подробным, повторяемым анализом данного механизма.</p>
+        <p>Те, кому не очень интересны технические детали, но хочется узнать о ситуации больше — читайте “TL;DR” в конце каждого параграфа.</p>
+
+        <h2>Background о шифровании и клиент-серверном протоколе Telegram</h2>
+        <p>Telegram имеет несколько серверов в разных регионах мира — у каждого по одному или несколько IP-адресов и внутри Telegram они называются DC (дата-центры). Например, у DC2 в Амстердаме, к которому относятся все пользователи из России, имеет IP-адрес <code>149.154.167.51</code>. (источник)</p>
+        <p>Когда клиент Telegram устанавливает подключение к DC, он генерирует случайные параметры шифрования и передает их в зашифрованном виде с помощью алгоритма RSA — в клиент вшит публичный ключ, которым клиент шифрует данные, а затем сервер, с помощью соответствующего приватного ключа их расшифровывает.</p>
+        <p>Другими словами, клиент Telegram использует публичный, заранее известный ключ RSA для установления первичного шифрованного соединения с сервером, чтобы сгенерировать и договориться об общем, новом ключе шифрования (для AES). (источник)</p>
+        <blockquote><strong>TL;DR:</strong> в клиент Telegram вшиты IP-адреса серверов мессенджера и ключи шифрования для взаимодействия.</blockquote>
+
+        <h2>Как Telega вмешивается в это взаимодействие — подмена IP-адресов</h2>
+        <p>Разберем последнюю на данный момент версию клиента Telega для Android (sha256 <code>ca47b6..6d34f0</code>) и распакуем через jadx.</p>
+        <p>Пишем в поиске по файлам <code>dc-proxy</code> и находим следующие куски кода: <code>ru/dahl/messenger/dc/DCRestService.java</code>:</p>
+<pre><code>public interface DCRestService {
+    @GET("dc-proxy")
+    Object getDcConfig(Continuation&lt;? super DcConfig&gt; continuation);
+}</code></pre>
+
+        <p><code>ru/dahl/messenger/data/rest/RestClient.java</code>:</p>
+<pre><code>public static final String API_URL = "https://api.telega.info/v1/";</code></pre>
+
+        <p>Можно сделать вывод, что приложение совершает HTTP GET запрос по ссылке <code>https://api.telega.info/v1/dc-proxy</code>, которая возвращает JSON-объект с параметром <code>{ "dc_version": 2 }</code>, а так же массив <code>dcs</code> следующего формата:</p>
+<pre><code>{ "dcs": [{ "id": 2, "addresses": [{ "host": "130.49.152.41", "port": 443}] }] }</code></pre>
+
+        <p>Где id имеет значение от 1 до 5 (соответствуя номерам DC Telegram), а все IP-адреса находятся в диапазоне <code>130.49.152.0/24</code> и принадлежат AS203502 JOINT STOCK COMPANY "TELEGA", которая была зарегистрирована 24 ноября 2025 года.</p>
+        <p><em>*Интересный факт — единственный апстрим данной AS - AS47764 LLC VK (Mail.ru), и им же принадлежит соседняя подсеть 130.49.224.0/19. Это косвенно указывает на то, что Telega — дочерний проект VK. Непонятно, откуда у маленького стартапа из Казани средства на организацию своего AS и покупку целого /24 блока IP-адресов.*</em></p>
+        <p>То есть, приложение получает IP-адреса контроллируемых Telega серверов, которые должны заменить адреса настоящих серверов Telegram.</p>
+        <p>Затем, вызывается метод <code>applyDcVersion()</code> из класса <code>DCAuthHelper.java</code>:</p>
+<pre><code>public final Object applyDcVersion(
+    final int r17, // dcVersion (2)
+    final java.util.List&lt;ru.dahl.messenger.dc.entity.Datacenter&gt; r18, // адреса серверов Telega
+    final ru.dahl.messenger.dc.entity.DcOptions r19,
+    final boolean r20,
+    kotlin.coroutines.Continuation&lt;? super kotlin.Unit&gt; r21
+)</code></pre>
+
+        <p>Внутри этого метода, вероятно, идет вызов публичного метода <code>ConnectionsManager.setDcVersion</code> с новыми адресами:</p>
+<pre><code>// ConnectionsManager.java:1934-1935
+public void setDcVersion(int version, int[] dcIds, String[] addresses,
+                          int[] ports, boolean[] flags, boolean usePfs,
+                          String[] transports) {
+    native_setDcVersion(this.currentAccount, version, dcIds, addresses,
+                        ports, flags, dcIds.length, usePfs, transports);
+}</code></pre>
+
+        <p>На это косвенно указывает полу-декомпилированный код в <code>DCAuthHelper.java:379</code>, который проверяет, что значение dcVersion изменилось на нужное:</p>
+<pre><code>ConnectionsManager r7 = ConnectionsManager.getInstance(r7);
+int r7 = r7.getDcVersion();
+int r8 = this.$dcVersion;
+if (r7 != r8) { /* not yet */ }</code></pre>
+
+        <p>Итого мы получаем примерно такую цепочку вызовов: Схема цепочки вызовов</p>
+        <p>Обратите внимание: вызов <code>AuthTokensHelper.clearLogInTokens()</code> при смене режима не удаляет <code>auth_key</code> (ключ шифрования сессии), этим занимается другая функция, мы описали её ниже.</p>
+        <blockquote><strong>TL;DR:</strong> Клиент Telega подменяет IP-адреса серверов Telegram на свои собственные по “команде” с их сервера.</blockquote>
+
+        <h2>Подмена ключа шифрования RSA</h2>
+        <p>Но без подмены ключа шифрования атака MITM невозможна. Чтобы найти RSA ключ Telega, нужно декомпилировать динамическую библиотеку <code>libtmessages.49.so</code>, которая хранится в этом же APK-файле. Именно эта библиотека реализует методы <code>native_*</code>, используемые в классе ConnectionsManager.</p>
+        <p>Открываем IDA Pro и скармливаем ей <code>libtmessages.49.so</code>, в данном случае вариант для arm64. Нажимаем Shift+F12, откроется список найденных текстовых строк. Ищем все ключи по заголовку “BEGIN RSA PUBLIC KEY” (Ctrl+F):</p>
+
+        <p>Ключ №1 по адресу <code>0x1576FFC</code>:</p>
+<pre><code>-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEAyr+18Rex2ohtVy8sroGPBwXD3DOoKCSpjDqYoXgCqB7ioln4eDCF
+fOBUlfXUEvM/fnKCpF46VkAftlb4VuPDeQSS/ZxZYEGqHaywlroVnXHIjgqoxiAd
+192xRGreuXIaUKmkwlM9JID9WS2jUsTpzQ91L8MEPLJ/4zrBwZua8W5fECwCCh2c
+9G5IzzBm+otMS/YKwmR1olzRCyEkyAEjXWqBI9Ftv5eG8m0VkBzOG655WIYdyV0H
+fDK/NWcvGqa0w/nriMD6mDjKOryamw0OP9QuYgMN0C9xMW9y8SmP4h92OAWodTYg
+Y1hZCxdv6cs5UnW9+PWvS+WIbkh+GaWYxwIDAQAB
+-----END RSA PUBLIC KEY-----</code></pre>
+
+        <p>Ключ №2 по адресу <code>0x15788E1</code>:</p>
+<pre><code>-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEAum9pZNEIWVt6jQUm/qcP4na0RgWHfSls/TJwxYQTsruNyuVgdrBu
+y7gbNcObgnxmjxohwRjkNCOASwfYOD5yZ0UUqlg+iK84cmS8HdSublM/Bvf4huqN
+7RZ0GXQ8nGCZQFQ67ZqXS5R/4XNUmoj5kmhHOl7OU4ow3DXdjM3JEmvaVtacGoMW
+BT2s1JtTt3bXVJmarBxt3g8yn+lmAs7aCZkVj0cdocHT7jOyPaCtvSC+pGThr7qA
+aDEWl2q8Z4fH1hYF3xrm4vxraJq4fFIbuBLceMKfHsI7ahL4KLF/tYNNZzbfaE5s
+4Z2HPiEI+78hAdxCWAnQd9Efj2Dbc6OM2wIDAQAB
+-----END RSA PUBLIC KEY-----</code></pre>
+
+        <p>Ключ №3 по адресу <code>0x1578A8B</code>:</p>
+<pre><code>-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEAyMEdY1aR+sCR3ZSJrtztKTKqigvO/vBfqACJLZtS7QMgCGXJ6XIR
+yy7mx66W0/sOFa7/1mAZtEoIokDP3ShoqF4fVNb6XeqgQfaUHd8wJpDWHcR2OFwv
+plUUI1PLTktZ9uW2WE23b+ixNwJjJGwBDJPQEQFBE+vfmH0JP503wr5INS1poWg/
+j25sIWeYPHYeOrFp/eXaqhISP6G+q2IeTaWTXpwZj4LzXq5YOpk4bYEQ6mvRq7D1
+aHWfYmlEGepfaYR8Q0YqvvhYtMte3ITnuSJs171+GDqpdKcSwHnd6FudwGO4pcCO
+j4WcDuXc2CTHgH8gFTNhp/Y8/SpDOhvn9QIDAQAB
+-----END RSA PUBLIC KEY-----</code></pre>
+
+        <p>Ключ №4 по адресу <code>0x1578C35</code>:</p>
+<pre><code>-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEA6LszBcC1LGzyr992NzE0ieY+BSaOW622Aa9Bd4ZHLl+TuFQ4lo4g
+5nKaMBwK/BIb9xUfg0Q29/2mgIR6Zr9krM7HjuIcCzFvDtr+L0GQjae9H0pRB2OO
+62cECs5HKhT5DZ98K33vmWiLowc621dQuwKWSQKjWf50XYFw42h21P2KXUGyp2y/
++aEyZ+uVgLLQbRA1dEjSDZ2iGRy12Mk5gpYc397aYp438fsJoHIgJ2lgMv5h7WY9
+t6N/byY9Nw9p21Og3AoXSL2q/2IJ1WRUhebgAdGVMlV1fkuOQoEzR7EdpqtQD9Cs
+5+bfo3Nhmcyvk5ftB0WkJ9z6bNZ7yxrP8wIDAQAB
+-----END RSA PUBLIC KEY-----</code></pre>
+
+        <p>Теперь скачаем последний релиз Telegram для Android с официального сайта (https://telegram.org/dl/android/apk), распакуем APK обычным архиватором, и скормим IDA Pro такую же библиотеку (sha256 <code>5ebcea..0176c9</code>) и сравним ключи.</p>
+        <p>Оказывается, в оригинальной библиотеке от Telegram есть только 3 из 4 ключей, которые зашиты в клиент Telega:</p>
+
+         <table>
+             <thead>
+                 <tr>
+                    <th>Адрес ключа в Telega</th>
+                    <th>Адрес ключа в Telegram</th>
+                    <th>SHA-256</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 <tr>
+                     <td>0x1576FFC</td>
+                     <td>0x15704DC</td>
+                     <td>76f57758..4583493e</td>
+                 </tr>
+                 <tr>
+                     <td>0x15788E1</td>
+                     <td>-</td>
+                     <td>7f7d5bd9..104f3fe1</td>
+                 </tr>
+                 <tr>
+                     <td>0x1578A8B</td>
+                     <td>0x1571CAE</td>
+                     <td>2652db36..10beb77f</td>
+                 </tr>
+                 <tr>
+                     <td>0x1578C35</td>
+                     <td>0x1571E58</td>
+                     <td>abaec5de..041348db</td>
+                 </tr>
+             </tbody>
+         </table>
+
+        <p>Хэш ключа генерировался следующей командой: <code>openssl rsa -in pub.pem -pubin -outform DER 2>/dev/null | openssl dgst -sha256</code></p>
+        <p>В итоге выходит, что в Telega был добавлен ключ №2 по адресу <code>0x15788E1</code>. Чтобы долго не копаться в сурсах библиотеки, устроим простой тест — попробуем установить соединение с сервером DC 2 от Telega и сервером DC 2 от Telegram, используя ключ, добавленный создателями Telega.</p>
+        <p>Попросим Claude Opus написать скрипт, который попытается инициировать первичное рукопожатие с сервером MTProto, непосредственно скрипт: <code>mtproto_handshake_test.py</code>. Можно попросить любой ИИ объяснить, как он работает.</p>
+        <p>Запустим этот скрипт сначала с адресом официального DC2 Telegram:</p>
+<pre><code>$ python3 mtproto_handshake_test.py 149.154.167.50
+Key fingerprint: 0x2c945714333b5ebd  (2048-bit)
+Server:          149.154.167.50:443  (DC 2)
+
+Server fingerprints: ['0xd09d1d85de64fd85', '0x0bc35f3509f7b7a5', '0xc3b42b026ce86b21']
+Our fingerprint in list: False
+
+RESULT: transport error -404
+The server could not decrypt our payload.
+⇒ Server does NOT hold the private key for this RSA key.</code></pre>
+
+        <p>Скрипт сообщает, что сервер Telegram предлагает свои ключи, к которым ключ Telega не относится. При попытке установить соединение сервер отправляет ошибку транспорта -404, так как не может дешифровать наш запрос, зашифрованный неизвестным ему ключом.</p>
+        <p>Теперь то же самое, только с сервером DC2 Telega:</p>
+<pre><code>$ python3 mtproto_handshake_test.py 130.49.152.41
+Key fingerprint: 0x2c945714333b5ebd  (2048-bit)
+Server:          130.49.152.41:443  (DC 2)
+
+Server fingerprints: ['0x2c945714333b5ebd']
+Our fingerprint in list: True
+
+RESULT: server_DH_params_ok
+The server successfully decrypted our payload.
+⇒ Server HOLDS the private key for this RSA key.</code></pre>
+
+        <p>Сервер Telega предложил нам этот же ключ и успешно завершил рукопожатие.</p>
+        <blockquote><strong>TL;DR:</strong> В Telega добавлен дополнительный, четвертый публичный ключ RSA, который не принимает сервер Telegram, но принимает сервер Telega.</blockquote>
+
+        <h2>Что дает подмена сервера и ключа шифрования?</h2>
+        <p>Как было описано в начале статьи, шифрование RSA между клиентом и сервером Telegram используется при рукопожатии (handshake) для генерации нового ключа шифрования, с помощью которого затем шифруется весь трафик.</p>
+        <p>Из-за того, что рукопожатие проводится один раз при первичном установлении соединения клиента и сервера (например, если пользователь только что установил себе клиент Telegram и еще даже не вошел в аккаунт), в Telega был встроен еще один механизм — по команде с сервера Telega клиент может инициировать выход из аккаунта, стирая все данные о связи с сервером, включая общий ключ шифрования.</p>
+        <p>Метод <code>DCEventHandler.performSoftLogoutForAllAccounts</code>:</p>
+<pre><code>public final void performSoftLogoutForAllAccounts() {
+	try {
+		int maxAccountCount = getBridge().getMaxAccountCount();
+		for (int i = 0; i < maxAccountCount; i++) {
+			if (getBridge().isClientActivated(i)) {
+				getBridge().logout(i);
+			}
+		}
+		Napier.d$default(Napier.INSTANCE, "DC Event: soft logout completed for all accounts", null, null, 6, null);
+	} catch (Exception e) {
+		Napier.e$default(Napier.INSTANCE, "DC Event: error during soft logout", e, null, 4, null);
+	}
+}</code></pre>
+
+        <p>Метод <code>TelegramBridge.logout</code>:</p>
+<pre><code>public void logout(int i) {
+	clearDismissedPromos();
+	UserConfig.getInstance(i).clearConfig(); // удаляет сессию и ключ шифрования (auth_key)
+	MessagesController.getInstance(i).performLogout(0); // отправляет серверу сигнал о выходе из аккаунта
+	ConnectionsManager.getInstance(i).cleanup(true); // убивает все соединения
+}</code></pre>
+
+        <p>Данный механизм вызывается несколькими способами:</p>
+        <ul>
+            <li>Скрытым push-уведомлением от сервера Telega c полями <code>type=dc_update_version</code> и <code>force_relogin=true</code> (См. класс <code>TelegaPushHandler</code>)</li>
+            <li>Скрытым push-уведомлением от сервера Telega c полями <code>type=dc_force_switch</code> и <code>force_reconnect=true</code> (См. класс <code>TelegaPushHandler</code>)</li>
+            <li>При переходе по ссылке <code>tg://dc_event?force_relogin=true</code> или <code>tg://dc_event?force_reconnect=true</code> (См. класс <code>DCDeepLinkHandler</code>)</li>
+            <li>Промо-баннер с предложением о “миграции” (См. классы <code>PromoRestClient</code>, <code>DahlBannerCell</code>, <code>DCMigrationHelper</code>)</li>
+        </ul>
+        <p>Последний механизм показывает пользователю промо-баннер со следующим текстом:</p>
+        <blockquote>Перезайдите в приложение, чтобы ускорить соединение<br><br>Мы переходим на выделенные серверы для максимальной скорости и стабильности звонков, чатов и загрузки медиа. Вам нужно только перезайти в свой аккаунт.</blockquote>
+        <p>Мы не знаем, показывался ли данный баннер при активации MITM 18 марта, но по данному сообщению видно, что Telega ведёт себя как обычное вредоносное ПО — предлагает пользователю скорость и стабильность, а под капотом ворует данные от их аккаунтов Telegram и устанавливает постоянную “прослушку”.</p>
+        <p>Так как Telega со своим dc-proxy контроллирует хэндшейк, это означает, что они могут провести классическую атаку MITM (Man-in-the-middle, “человек посередине”) — договориться с клиентом об одном ключе шифрования, а с настоящим сервером Telegram о другом ключе шифрования, и, будучи посередине между клиентом и сервером, просматривать, сохранять и модифицировать весь трафик.</p>
+        <p>Схема MITM-атаки Telega|697</p>
+
+        <blockquote><strong>TL;DR:</strong> Telega может, без вашего ведома
+        <ul>
+            <li>Читать все входящие и исходящие сообщения в любом чате;</li>
+            <li>Просматривать всю историю сообщений в любом чате;</li>
+            <li>Подменять контент сообщений — например, блокировать неугодные каналы по причине “нарушения правил Telegram” (не Telega!);</li>
+            <li>Хранить все ваши данные и действия в Telegram и передавать их третьим лицам — особенно правоохранительным органам;</li>
+            <li>Выполнять абсолютно любые действия с вашим аккаунтом без вашего участия.</li>
+        </ul>
+        </blockquote>
+
+        <h2>Отключение Perfect Forward Secrecy</h2>
+        <p>PFS (Perfect Forward Secrecy — «совершенная прямая секретность») — это механизм защиты, который гарантирует: даже если кто-то однажды получит ваш ключ шифрования, он не сможет прочитать старые переписки.</p>
+        <p>В MTProto это реализовано так: вместо использования “долгосрочного”, не меняющегося ключа <code>auth_key</code>, клиент и сервер генерируют временный ключ шифрования <code>temp_auth_key</code> примерно раз в 1-2 суток и шифруют весь трафик с помощью него.</p>
+        <p>В официальных клиентах Telegram флаг об использовании этой опции захардкожен в значение <code>true</code> во время сборки и не может быть изменён.</p>
+        <p>На контрасте, в приложении Telega этот флаг по умолчанию выключен, а его состояние контроллируется сервером Telega через тот же самый эндпоинт <code>/dc-proxy</code>.</p>
+        <p>Тот же метод <code>https://api.telega.info/v1/dc-proxy</code> имеет объект <code>options</code>, который может контролировать это (сейчас он пустой), но по умолчанию, если параметр <code>use_pfs</code> отсутствует, PFS выключен.</p>
+        <p>На это указывает флаг <code>DcConfig.options.use_pfs</code> (Boolean?, JSON: "use_pfs"), далее он используется в методе <code>DCRepository.handleDcConfig()</code>:</p>
+<pre><code>DcOptions options = dcConfig.getOptions();
+boolean usePfs = false; // ← выключено по умолчанию
+if (options != null && options.getUsePfs() != null) {
+	usePfs = options.getUsePfs().booleanValue();
+}</code></pre>
+
+        <p>Затем в методе <code>DCAuthHelper.applyDcVersion()</code>:</p>
+<pre><code>boolean usePfs = dcOptions != null ? dcOptions.getUsePfs() : false;
+ 
+ConnectionsManager.setDcVersion(
+	dcVersion=2,
+	dcIds, hosts, ports, ipv6,
+	usePfs, // ← переключатель PFS
+	transports
+);</code></pre>
+        <p>Метод <code>ConnectionsManager.setDcVersion</code> затем передает этот флаг в нативный метод <code>native_setDcVersion</code>.</p>
+        <blockquote><strong>TL;DR:</strong> В Telega по умолчанию отключена дополнительная защита Telegram от перехвата сообщений и ключей шифрования.</blockquote>
+
+        <h2>Отключение секретных чатов</h2>
+        <p>Секретные чаты в Telegram представляют из себя чаты с End-to-End шифрованием, что позволяет даже серверу не знать содержимого сообщений. Ключи для секретных чатов никогда не покидают устройство.</p>
+        <p>Telega получает Remote Config через Firebase каждый час и обрабатывает в классе <code>FeatureManager</code>. Текущий Remote Config с сервера сейчас выглядит так — секретные чаты выключены флагом <code>enable_sc = false</code> :</p>
+<pre><code>{
+  "entries": {
+    "ads_control": "true",
+    "autosubscribe_channel": "true",
+    "chat_invite_friend_modal": "false",
+    "chat_invite_sticky_banner": "false",
+    "connection_no_vpn_mode": "true",
+    "connection_settings": "true",
+    "connection_stable_calls": "true",
+    "contact_list_invite_friend": "true",
+    "dialogs_invite_friend_button": "false",
+    "enable_sc": "false",
+    "group_video_calls": "false",
+    "invite_friend": "false",
+    "moderation_enabled": "false",
+    "p2p_video_calls": "true",
+    "parental_control_core": "true",
+    "parental_control_menu_item": "false",
+    "profile_invite_friend_item": "true",
+    "settings_invite_friend_item": "true",
+    "sidemenu_invite_friend": "true",
+    "telega_calls": "true",
+    "telega_group_calls_attach": "false",
+    "telega_group_calls_chat": "false",
+    "telega_p2p_calls": "true",
+    "telega_wall": "true",
+    "telegram_call_fallback": "false",
+    "waitlist": "none",
+    "waitlist_enabled": "true"
+  },
+  "state": "UPDATE",
+  "templateVersion": "472"
+}</code></pre>
+        <p>Флаг <code>enable_sc</code> обрабатывается классом <code>FeatureManager</code> и он используется в логике обработки секретных чатов в следующих местах:</p>
+        <p>Метод <code>SecretChatHelper.acceptSecretChat</code>:</p>
+<pre><code>public void acceptSecretChat(final TLRPC.EncryptedChat encryptedChat) {
+    if (this.acceptingChats.get(encryptedChat.id) == null && FeatureManager.currentInstance().isSCEnabled()) {
+        // логика "принятия" запроса на начало секретного чата
+    }
+}</code></pre>
+        <p>Так как <code>FeatureManager.currentInstance().isSCEnabled()</code> возвращает <code>false</code>, входящие секретные чаты тихо игнорируются клиентом Telega и пользователь об этом не узнает.</p>
+        <p>Помимо этого, Telega скрывает кнопку “Начать секретный чат” и игнорирует deep link ссылки на секретные чаты.</p>
+        <blockquote><strong>TL;DR:</strong> Telega может отключать секретные (end-to-end encrypted) чаты по команде со своего сервера — при этом по умолчанию они уже отключены. Обычный пользователь даже не узнает, если кто-то попытается написать ему в секретном чате.</blockquote>
+
+        <h2>Cистема “модерации”</h2>
+        <p>Telega может влиять на контент внутри приложения даже без использования MITM-атаки, описанной выше. Внутри приложения есть функциональность “чёрных списков”, которые работают отдельно от похожих механизмов в Telegram, и позволяет запретить пользователям Telega открывать определённые каналы, переписки с чат-ботами и даже личные сообщения с определёнными пользователями.</p>
+        <p>Раннее создатели Telega объяснили эту функциональность “родительским контролем” (якобы, родитель может запретить ребёнку открывать то, что запрещено), но просмотр исходного кода показывает, что “чёрные списки” существуют отдельно и применяются глобально для всех пользователей.</p>
+        <p>Как это работает:</p>
+        <ul>
+            <li>Настройка для каждого пользователя <code>blacklist_filter_enabled</code> (ключ JSON в <code>TelegaUserConfig</code>, полученный из собственного API настроек Telega, по умолчанию: <code>false</code>)</li>
+            <li>При включении каждое открытие чата/профиля/истории вызывает:</li>
+        </ul>
+<pre><code>POST https://api.telega.info/v1/api/blacklist/filter
+Body: { "targets": [{ "type": "user|channel|chat|bot", "id": 123456 }] }
+Response: { "blacklisted": [{ "type": "user", "id": 123456 }] }</code></pre>
+        <p>Если цель в черном списке → отображается <code>BlacklistedOverlay</code>, контент полностью скрыт. Результаты кэшируются локально в <code>moderation_list SharedPreferences</code></p>
+        <p>При этом в <code>BlacklistedOverlay</code> отображается следующий текст:</p>
+        <blockquote>Материалы недоступны Этот [чат/канал/бот] недоступен в связи с нарушениями правил платформы</blockquote>
+        <p>создавая у пользователя впечатление, что контент был заблокирован администрацией Telegram (платформы), а не жуликами-админами Telega (всего лишь безобидный клиент от маленького стартапа из Казани).</p>
+        <p>Где конкретно применяется эта логика:</p>
+
+         <table>
+             <thead>
+                 <tr>
+                    <th>Местоположение</th>
+                    <th>Эффект</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 <tr>
+                     <td><code>ChatActivity.checkIsBlacklisted</code></td>
+                     <td>блокирует открытие чата</td>
+                 </tr>
+                 <tr>
+                     <td><code>ProfileActivity.checkIsBlacklisted</code></td>
+                     <td>блокирует просмотр профиля</td>
+                 </tr>
+                 <tr>
+                     <td><code>PeerStoriesView.checkIsBlacklisted</code></td>
+                     <td>блокирует просмотр историй</td>
+                 </tr>
+             </tbody>
+         </table>
+
+        <p>Ключевые классы:</p>
+        <ul>
+            <li><code>ru.dahl.messenger.data.rest.ModerationService</code> → Делает запрос HTTP POST api/blacklist/filter</li>
+            <li><code>ru.dahl.messenger.data.repository.ModerationRepository</code> → Локальный кэш + логика удаленной проверки</li>
+            <li><code>ru.dahl.messenger.data.entity.BlacklistRequestObject</code> → Формирует объект запроса { targets: [{ type, id }] }</li>
+            <li><code>ru.dahl.messenger.data.entity.BlacklistResponseObject</code> → Обрабатывает объект ответа { blacklisted: [{ type, id }] }</li>
+            <li><code>ru.dahl.messenger.data.entity.TargetType</code> → Перечисление: USER, CHANNEL, CHAT, BOT</li>
+            <li><code>ru.dahl.messenger.data.entity.TelegaUserConfig</code> → Конфигурация для каждого пользователя с blacklistFilterEnabled</li>
+            <li><code>ru.dahl.messenger.ui.components.BlacklistedOverlay</code> → Наложение UI экрана блокировки</li>
+        </ul>
+        <blockquote><strong>TL;DR:</strong> Telega может удаленно скрывать любого пользователя, канал, чат или бота от всех пользователей Telega и создавать впечатление, что он заблокирован для всех администрацией Telegram.</blockquote>
+
+        <h2>NEW: Тестовые стенды панели модерации Telega</h2>
+        <p>В тот же день, когда MITM был включён, при помощи сервисов по типу Censys пользователями были обнаружены демо-стенды различных панелей, использующихся командой Telega. Доступ был быстро закрыт, поэтому забэкапить удалось не всё.</p>
+        <p>Мы не уверены в том, что данные инструменты используются в продакшене, поскольку их качество оставляет сомнения — видно, что использовались нейросети. Возможно, это просто быстрые прототипы того, что можно сделать.</p>
+
+        <h3>Демо-панель Zeus</h3>
+        <p>Данный сервис находился на следующем поддомене: <code>demo[.]stage.telega[.]info</code> (Web Archive, Зеркало) и является демо-версией панели Zeus — платформы модерации контента. Позиционируется как «прототип процесса обработки обращений и модерации контента». Все данные на стенде являются примерами для показа возможностей инструмента.</p>
+
+        <h4>Роли и доступ</h4>
+        <p>Панель поддерживает ролевую модель с тремя уровнями:</p>
+        <ul>
+            <li><code>moderator</code> — обработка тикетов, блокировка ресурсов</li>
+            <li><code>lead</code> — назначение исполнителей, подтверждение блокировок крупных каналов</li>
+            <li><code>observer</code> — только просмотр</li>
+        </ul>
+
+        <h4>Проекты (категории обращений)</h4>
+        <p>Тикеты распределены по трём проектам, каждый со своим SLA:</p>
+         <table>
+             <thead>
+                 <tr>
+                    <th>Проект</th>
+                    <th>Описание</th>
+                    <th>Пример тикетов</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 <tr>
+                     <td>РЕЕСТР</td>
+                     <td>Запросы от РКН на ограничение каналов, групп, ботов</td>
+                     <td>«РКН: ограничение канала Metro News», «Блокировка бота с агрессивными автоплатежами»</td>
+                 </tr>
+                 <tr>
+                     <td>Персональные данные</td>
+                     <td>Запросы по персональным данным пользователей</td>
+                     <td>«Запрос по персональным данным пользователя», «Проверка жалобы на профиль»</td>
+                 </tr>
+                 <tr>
+                     <td>Контент-риски</td>
+                     <td>Медиаконтент, текстовые посты, дезинформация</td>
+                     <td>«Дезинформация в крупном канале», «Комбинированный контент: текст + медиа»</td>
+                 </tr>
+             </tbody>
+         </table>
+        <p>Примечательно, что в некоторых тестовых данных email-адрес отправителя обращений указан как <code>[email protected]</code>, а источник — «РКН», что прямо указывает на интеграцию с Роскомнадзором.</p>
+
+        <h4>Механизм блокировки ресурсов</h4>
+        <p>При нажатии кнопки «Заблокировать» у привязанной ссылки открывается диалог с:</p>
+        <ul>
+            <li>Срок блокировки: 1 час, 1 день, 7 дней, 30 дней, навсегда</li>
+            <li>Внутренний комментарий (обязательно) — для модераторов</li>
+            <li>Публичный комментарий (до 320 символов) — текст, который видит пользователь</li>
+        </ul>
+        <p>Готовые шаблоны публичных комментариев для разных типов ресурсов:</p>
+         <table>
+             <thead>
+                 <tr>
+                    <th>Тип ресурса</th>
+                    <th>Шаблон сообщения</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 <tr>
+                     <td>Канал</td>
+                     <td>«Этот канал недоступен в связи с ограничением доступа»</td>
+                 </tr>
+                 <tr>
+                     <td>Группа</td>
+                     <td>«Эта группа недоступна в связи с ограничением доступа»</td>
+                 </tr>
+                 <tr>
+                     <td>Пользователь</td>
+                     <td>«Этот пользователь недоступен в связи с ограничением доступа»</td>
+                 </tr>
+                 <tr>
+                     <td>Бот</td>
+                     <td>«Этот бот недоступен в связи с ограничением доступа»</td>
+                 </tr>
+                 <tr>
+                     <td>Текст / Медиа / Голос / Видео / Файл</td>
+                     <td>«Это [текстовое сообщение / медиаматериал / …] недоступно»</td>
+                 </tr>
+             </tbody>
+         </table>
+        <p>При блокировке к сообщению автоматически добавляется основание, например:</p>
+        <blockquote>Этот канал недоступен в связи с ограничением доступа. Основание: РКН решение №AUTO-140 от 20.03.2026.</blockquote>
+        <p>Это схоже с функциональностью <code>BlacklistedOverlay</code> из клиента Telega, описанной выше в разделе «Система модерации» (там формулировка — «нарушения правил платформы», здесь — «ограничение доступа»), но в Zeus видно, что блокировка инициируется модераторами по запросу РКН.</p>
+
+        <h4>Аналитика</h4>
+        <p>Панель аналитики показывает:</p>
+        <ul>
+            <li>Количество обращений за период (7/30/90 дней) с разбивкой по проектам</li>
+            <li>Открытый пул — количество необработанных обращений</li>
+            <li>SLA-риск — количество обращений с истекающим или просроченным дедлайном</li>
+            <li>Качество закрытия — доля закрытых кейсов, средний возраст открытых</li>
+            <li>Срез по статусам: новое, в работе, закрыто, истекает SLA, не решено, отклонено</li>
+            <li>Нагрузка по исполнителям с SLA-алертами</li>
+            <li>Системные алерты: <code>QUEUE_SPIKE</code> (всплеск обращений), <code>BIG_CHANNEL_BLOCK_ATTEMPT</code> (крупный канал требует подтверждения lead), <code>SLA_BREACH</code> (превышен дедлайн)</li>
+        </ul>
+
+        <h4>Предположительное использование</h4>
+        <p>Судя по имеющемуся функционалу — тикет-система для обработки запросов от государственных структур (прежде всего РКН) на блокировку контента внутри Telega. Модераторы обрабатывают обращения, блокируют каналы/пользователей/ботов прямо из панели, а пользователи видят плашку «недоступен в связи с ограничением доступа» — схожую с BlacklistedOverlay из клиента.</p>
+
+        <h3>Панель Cerberus</h3>
+        <p>Данный сервис находился на следующем поддомене: <code>cerberus-webapp[.]telega[.]info</code> с бэкендом на <code>cerberus-api[.]stage.telega[.]info</code>. В отличие от Zeus, Cerberus представляет собой Telegram Mini App (подключает <code>telegram-web-app.js</code>) и предназначен для оперативной модерации сообщений в реальном времени.</p>
+        <p>Во время наличия доступа был найден mock-сервер (эмуляция серверной части с тестовыми данными вместо реальных). Забэкаплен почти полный фронтенд приложения.</p>
+
+        <h4>Архитектура</h4>
+        <p>Приложение построено на React и общается с API по следующим эндпоинтам:</p>
+<pre><code>/v1/miniapp/auth          — авторизация через Telegram Mini App
+/v1/miniapp/bootstrap     — начальная загрузка конфигурации
+/v1/miniapp/config        — настройки модерации
+/v1/miniapp/messages      — получение сообщений
+/v1/miniapp/messages/context — контекст сообщения
+/v1/miniapp/messages/kpi  — метрики очереди
+/v1/miniapp/events        — поток событий
+/v1/miniapp/actions/{id}  — действие над конкретным сообщением
+/v1/miniapp/actions/batch — массовые действия</code></pre>
+
+        <h4>Функционал</h4>
+        <p><strong>Live Feed сообщений</strong> — «Лента модерации» — живая очередь сообщений пользователей с быстрыми действиями и переходом в контекст треда. Поддерживает паузу и фильтрацию. Для каждого сообщения отображается автор, ID, источник (основной чат / комментарии к посту), время и статус модерации.</p>
+        <p><em>Лента модерации Cerberus</em></p>
+        <p>Доступные быстрые действия:</p>
+        <ul>
+            <li><code>miniapp.action.delete</code> — удаление сообщения</li>
+            <li><code>miniapp.action.ban</code> — бан пользователя</li>
+            <li><code>miniapp.action.reply</code> — ответ пользователю</li>
+            <li><code>escalate</code> — эскалация на вышестоящего модератора</li>
+        </ul>
+        <p>При выборе сообщения можно перейти в «Фокус на треде» — контекст треда с отдельной прокруткой:</p>
+        <p><em>Фокус на треде с ИИ-анализом</em></p>
+
+        <p><strong>ИИ-модерация</strong> — сообщения могут проходить через ИИ-анализатор, который присваивает:</p>
+        <ul>
+            <li><code>ai_violation_type</code> — тип нарушения (например, spam)</li>
+            <li><code>ai_suggested_action</code> — рекомендуемое действие (например, delete или allow)</li>
+            <li>AI confidence score (отображается как AI XX%)</li>
+        </ul>
+        <p>На скриншотах видно, как это работает: обычные сообщения получают AI 12% → allow (низкая уверенность в нарушении, рекомендация — пропустить), а спамные — spam | AI 91% → delete (высокая уверенность, рекомендация — удалить). Подпись «Сообщение поднято в приоритет модерации правилами или AI» указывает на автоматическую приоритизацию.</p>
+
+        <p><strong>Поиск по сообщениям</strong> — отдельная страница с поиском по тексту сообщения, username или ID пользователя с расширенными фильтрами:</p>
+        <p><em>Поиск по сообщениям</em></p>
+
+        <p><strong>Настройки автомодерации</strong> — страница с конфигурируемыми параметрами:</p>
+        <p><em>Настройки модерации Cerberus</em></p>
+
+        <p>Два режима модерации:</p>
+        <ul>
+            <li>Ассистент — сбалансированный режим с умеренной автоматизацией</li>
+            <li>Строгий режим — меньше терпимости к подозрительным сообщениям, быстрее удаление</li>
+        </ul>
+        <p>Пороги AI:</p>
+        <ul>
+            <li>Порог токсичности (по умолчанию: 80%)</li>
+            <li>Порог спама (по умолчанию: 85%)</li>
+        </ul>
+        <p>Автоматические действия:</p>
+        <ul>
+            <li>Автоудаление уверенных нарушений — автоматически удалять сообщения выше порога (включено по умолчанию)</li>
+            <li>Автобан повторных нарушителей — блокировать при повторных нарушениях после лимита (выключено по умолчанию)</li>
+            <li>Уведомлять операторов — показывать уведомления о подозрительных событиях и авто-действиях (включено по умолчанию)</li>
+        </ul>
+        <p>Лимиты:</p>
+        <ul>
+            <li>Сообщений за окно (по умолчанию: 10)</li>
+            <li>Окно в секундах (по умолчанию: 60)</li>
+            <li>Автобан после нарушений (по умолчанию: 3)</li>
+        </ul>
+        <p>Списки слов:</p>
+        <ul>
+            <li>Чёрный список (пример: scam, casino)</li>
+            <li>Белый список (пример: admin)</li>
+        </ul>
+
+        <p><strong>Команда модерации</strong> — управление составом команды и ролями участников:</p>
+        <p><em>Команда модерации Cerberus</em></p>
+        <p>Роли: Владелец, Администратор, Модератор. Участники добавляются по Telegram ID, для каждого можно разрешить или запретить доступ к miniapp. На скриншоте видно 8 участников (6 активных), часть модераторов отключена.</p>
+
+        <p><strong>Аналитика</strong> — сводка по сообщениям и действиям модерации:</p>
+        <p><em>Аналитика Cerberus</em></p>
+        <p>Ключевые метрики: всего сообщений, на проверке, подозрительные (совпадения правил и AI), одобрено, удалено (авто и ручные), эскалировано, активные модераторы. Разбивка по типам нарушений (спам, токсичность), графики по минутам и дням, источники сообщений.</p>
+
+        <h4>Отличия от Zeus</h4>
+        <table>
+             <thead>
+                 <tr>
+                    <th></th>
+                    <th>Zeus</th>
+                    <th>Cerberus</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 <tr>
+                     <td><strong>Тип</strong></td>
+                     <td>Веб-панель</td>
+                     <td>Telegram Mini App</td>
+                 </tr>
+                 <tr>
+                     <td><strong>Назначение</strong></td>
+                     <td>Тикет-система (обработка обращений РКН)</td>
+                     <td>Оперативная модерация в реальном времени</td>
+                 </tr>
+                 <tr>
+                     <td><strong>ИИ</strong></td>
+                     <td>Нет</td>
+                     <td>Есть (классификация нарушений, рекомендации, пороги)</td>
+                 </tr>
+                 <tr>
+                     <td><strong>Автоматизация</strong></td>
+                     <td>Ручная обработка</td>
+                     <td>Автобан, автоудаление по порогам</td>
+                 </tr>
+                 <tr>
+                     <td><strong>Фид сообщений</strong></td>
+                     <td>Нет (только тикеты)</td>
+                     <td>Live feed с быстрыми действиями</td>
+                 </tr>
+             </tbody>
+         </table>
+
+        <blockquote><strong>TL;DR:</strong> На тестовых стендах Telega были обнаружены две панели модерации: Zeus — тикет-система для обработки запросов от РКН (с email [email protected]) и прочих структур на блокировку каналов, ботов, пользователей; и Cerberus — Telegram Mini App для оперативной модерации сообщений в реальном времени с ИИ-анализом, автобаном и автоудалением по настраиваемым порогам токсичности и спама.</blockquote>
+
+        <h2>Не пользуйтесь клиентом Telega — это Мах на минималках</h2>
+        <p>Надеемся, эта статья послужит исчерпывающим доказательством того, что Telega — на самом деле не безобидный маленький стартап из Казани, а самое настоящее вредоносное ПО, в худшем случае имеющее связи и поддерживаемое государством.</p>
+        <p>Если кто-то из ваших близких и знакомых пользуется этим клиентом — настоятельно убедите их удалить его и завершить сессию в настройках аккаунта. Один пользователь Telega лишает приватности не только себя, но и всех своих собеседников без их согласия — они даже не знают об этом.</p>
+        <p>Использование Telega — это примерно то же самое, как если бы вы взяли телефон незнакомого человека, зашли на нем в свой аккаунт Telegram и отдали навсегда этот телефон обратно. А у этого человека есть родственник, который работает в полиции.</p>
+        <p>Для восстановления работоспособности Telegram пользуйтесь исключительно официальным клиентом и встроенной функцией прокси-серверов. Использование любого другого клиента Telegram точно также ставит ваши персональные данные, аккаунт и устройство под угрозу.</p>
+        <p>В каком-то смысле Telega даже хуже чем Мах — в государственном мессенджере у вас нет нескольких лет истории переписок со всеми вашими знакомыми, которые можно было бы прочитать, проанализировать, подписаны ли вы на “неугодные” каналы, а самое главное, при использовании Telega вы думаете, что все ваши данные надежно защищены — это же Telegram, а не Мах!</p>
+    </main>
+
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            const icon = themeToggleBtn.querySelector('i');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+
+        const fontDecreaseBtn = document.getElementById('font-decrease');
+        const fontIncreaseBtn = document.getElementById('font-increase');
+        
+        let currentFontSize = parseInt(localStorage.getItem('fontSize')) || 16;
+        const minFontSize = 12;
+        const maxFontSize = 24;
+        
+        htmlElement.style.fontSize = currentFontSize + 'px';
+
+        fontDecreaseBtn.addEventListener('click', () => {
+            if (currentFontSize > minFontSize) {
+                currentFontSize -= 2;
+                updateFontSize();
+            }
+        });
+
+        fontIncreaseBtn.addEventListener('click', () => {
+            if (currentFontSize < maxFontSize) {
+                currentFontSize += 2;
+                updateFontSize();
+            }
+        });
+
+        function updateFontSize() {
+            htmlElement.style.fontSize = currentFontSize + 'px';
+            localStorage.setItem('fontSize', currentFontSize);
+        }
+    </script>
+</body>
+</html>
